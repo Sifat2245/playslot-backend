@@ -7,9 +7,6 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT must be an integer between 1 and 65535.");
 }
 
-const databaseUrl = process.env.DATABASE_URL;
-if (!databaseUrl) throw new Error("DATABASE_URL is required.");
-
 const production = process.env.NODE_ENV === "production";
 const frontendUrl = production
   ? process.env.PRODUCTION_FRONTEND_URL ?? "https://playslot.sifatbuilds.dev"
@@ -20,7 +17,7 @@ const backendUrl = production
 
 export const env = {
   port,
-  databaseUrl,
+  databaseUrl: process.env.DATABASE_URL,
   frontendUrl: new URL(frontendUrl).origin,
   backendUrl: new URL(backendUrl).origin,
 };

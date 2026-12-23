@@ -10,4 +10,17 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required.");
 
-export const env = { port, databaseUrl };
+const production = process.env.NODE_ENV === "production";
+const frontendUrl = production
+  ? process.env.PRODUCTION_FRONTEND_URL ?? "https://playslot.sifatbuilds.dev"
+  : process.env.LOCAL_FRONTEND_URL ?? "http://localhost:3000";
+const backendUrl = production
+  ? process.env.PRODUCTION_BACKEND_URL ?? "https://ps.sifatbuilds.dev"
+  : process.env.LOCAL_BACKEND_URL ?? `http://localhost:${port}`;
+
+export const env = {
+  port,
+  databaseUrl,
+  frontendUrl: new URL(frontendUrl).origin,
+  backendUrl: new URL(backendUrl).origin,
+};

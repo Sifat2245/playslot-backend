@@ -4,7 +4,7 @@ import { prisma } from "./lib/prisma.js";
 
 const server = app.listen(env.port, (error) => {
   if (error) throw error;
-  console.log(`PlaySlot API listening on port ${env.port}`);
+  console.log(`PlaySlot API listening on port ${env.port} (public URL ${env.backendUrl})`);
 });
 
 function shutdown() {

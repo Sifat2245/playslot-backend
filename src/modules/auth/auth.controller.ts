@@ -1,3 +1,4 @@
+import type { RequestHandler } from "express";
 import { CatchAsync } from "../../shared/catchAsync.js";
 import { sendResponse } from "../../shared/sendResponse.js";
 import * as auth from "./auth.service.js";
@@ -27,16 +28,14 @@ export const login = CatchAsync(async (req, res) => {
   });
 });
 
-export const me = CatchAsync(async (req, res) => {
-  const user = await auth.currentUser(req.cookies[cookieName]);
-
+export const me: RequestHandler = (req, res) => {
   sendResponse(res, {
     statusCode: 200,
     success: true,
     message: "Current user.",
-    data: user,
+    data: req.user,
   });
-});
+};
 
 export const logout = CatchAsync(async (req, res) => {
   await auth.logout(req.cookies[cookieName]);
@@ -44,4 +43,21 @@ export const logout = CatchAsync(async (req, res) => {
   res.clearCookie(cookieName, cookieOptions);
 
   sendResponse(res, { statusCode: 200, success: true, message: "Signed out." });
+});
+
+export const updateProfile = CatchAsync(async (req, res) => {
+  const user = await auth.updateProfile(req.user!, req.body);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Profile updated.",
+    data: user,
+  });
+});
+
+export const profileImage = CatchAsync(async (req, res) => {
+  const image = await auth.getImage(req.user!.id, String(req.params.id));
+
+  res.type("image/webp").send(image);
 });

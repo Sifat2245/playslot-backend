@@ -4,6 +4,7 @@ import { Prisma } from "../../generated/prisma/client.js";
 import { getPrisma } from "../../lib/prisma.js";
 import { HttpError } from "../../shared/httpError.js";
 import { credentials, registration } from "./auth.input.js";
+import { profileChanges } from "./profile.input.js";
 import { issueSession, readSession } from "./auth.token.js";
 
 const profile = {
@@ -11,6 +12,12 @@ const profile = {
   name: true,
   email: true,
   phone: true,
+  address: true,
+  sports: true,
+  business: true,
+  businessPhone: true,
+  businessAddress: true,
+  images: { select: { id: true, kind: true } },
   role: true,
   status: true,
   createdAt: true,
@@ -90,4 +97,35 @@ export async function logout(token: unknown) {
     where: { ...claims, revokedAt: null },
     data: { revokedAt: new Date() },
   });
+}
+
+type CurrentUser = Awaited<ReturnType<typeof currentUser>>;
+
+export async function updateProfile(user: CurrentUser, input: unknown) {
+  const data = await profileChanges(input, user.role);
+
+  return getPrisma().user.update({
+    where: { id: user.id, role: user.role, status: "ACTIVE" },
+    data,
+    select: profile,
+  });
+}
+
+export async function getImage(userId: string, imageId: string) {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      imageId,
+    )
+  ) {
+    throw new HttpError(404, "Image not found.");
+  }
+
+  const image = await getPrisma().profileImage.findFirst({
+    where: { id: imageId, userId },
+    select: { data: true },
+  });
+
+  if (!image) throw new HttpError(404, "Image not found.");
+
+  return Buffer.from(image.data);
 }

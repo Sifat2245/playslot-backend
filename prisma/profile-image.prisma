@@ -1,0 +1,9 @@
+model ProfileImage {
+  id     String           @id @default(uuid()) @db.Uuid
+  userId String           @db.Uuid
+  user   User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind   ProfileImageKind
+  data   Bytes
+
+  @@unique([userId, kind])
+}

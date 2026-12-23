@@ -51,16 +51,20 @@ export function registration(input: unknown) {
     throw new HttpError(400, "Choose Player or Turf Owner.");
   }
 
-  const phone = typeof body.phone === "string" ? body.phone.trim() : undefined;
+  const phone = body.phone === undefined ? undefined : phoneNumber(body.phone);
+
+  return { name, email, phone, password, role } as const;
+}
+
+export function phoneNumber(value: unknown) {
+  const phone = typeof value === "string" ? value.trim() : "";
 
   if (
-    body.phone !== undefined &&
-    (!phone ||
-      !/^\+?[0-9 ()-]{7,24}$/.test(phone) ||
-      !/^\d{7,15}$/.test(phone.replace(/\D/g, "")))
+    !/^\+?[0-9 ()-]{7,24}$/.test(phone) ||
+    !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))
   ) {
     throw new HttpError(400, "Enter a valid phone number.");
   }
 
-  return { name, email, phone, password, role } as const;
+  return phone;
 }

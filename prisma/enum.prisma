@@ -9,3 +9,8 @@ enum AccountStatus {
   BLOCKED
   DELETED
 }
+
+enum ProfileImageKind {
+  AVATAR
+  LOGO
+}

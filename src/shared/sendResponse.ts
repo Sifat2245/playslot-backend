@@ -8,8 +8,10 @@ interface IResponse<T> {
   meta?: PaginationMeta;
   data?: T;
 }
+
 export const sendResponse = <T>(res: Response, responseData: IResponse<T>) => {
   const { statusCode, success, message, meta, data } = responseData;
+
   res.status(statusCode).json({
     statusCode,
     success,

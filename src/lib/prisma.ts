@@ -1,7 +1,20 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.js";
 import { env } from "../config/env.js";
+import { HttpError } from "../shared/httpError.js";
 
-if (!env.databaseUrl) throw new Error("DATABASE_URL is required.");
-const adapter = new PrismaPg({ connectionString: env.databaseUrl });
-export const prisma = new PrismaClient({ adapter });
+let client: PrismaClient | undefined;
+
+export function getPrisma() {
+  if (!env.databaseUrl) throw new HttpError(503, "Database is not configured.");
+
+  client ??= new PrismaClient({
+    adapter: new PrismaPg({ connectionString: env.databaseUrl }),
+  });
+
+  return client;
+}
+
+export async function disconnectDatabase() {
+  await client?.$disconnect();
+}

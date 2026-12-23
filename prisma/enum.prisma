@@ -1,0 +1,11 @@
+enum Role {
+  PLAYER
+  OWNER
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  BLOCKED
+  DELETED
+}

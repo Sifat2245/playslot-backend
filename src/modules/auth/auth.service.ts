@@ -1,0 +1,93 @@
+import { randomUUID } from "node:crypto";
+import argon2 from "argon2";
+import { Prisma } from "../../generated/prisma/client.js";
+import { getPrisma } from "../../lib/prisma.js";
+import { HttpError } from "../../shared/httpError.js";
+import { credentials, registration } from "./auth.input.js";
+import { issueSession, readSession } from "./auth.token.js";
+
+const profile = {
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  role: true,
+  status: true,
+  createdAt: true,
+} satisfies Prisma.UserSelect;
+
+export async function register(input: unknown) {
+  const { password, ...user } = registration(input);
+  const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
+
+  try {
+    return await getPrisma().user.create({
+      data: { ...user, passwordHash },
+      select: profile,
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new HttpError(409, "Email already registered.");
+    }
+
+    throw error;
+  }
+}
+
+export async function login(input: unknown) {
+  const { email, password } = credentials(input);
+
+  const account = await getPrisma().user.findUnique({
+    where: { email },
+    select: { id: true, status: true, passwordHash: true },
+  });
+
+  if (!account || !(await argon2.verify(account.passwordHash, password))) {
+    throw new HttpError(401, "Incorrect email or password.");
+  }
+
+  if (account.status !== "ACTIVE")
+    throw new HttpError(403, "Account unavailable.");
+
+  const id = randomUUID();
+  const { token, maxAge, expiresAt } = issueSession(account.id, id);
+
+  const { user } = await getPrisma().session.create({
+    data: { id, userId: account.id, expiresAt },
+    select: { user: { select: profile } },
+  });
+
+  return { user, token, maxAge };
+}
+
+export async function currentUser(token: unknown) {
+  const claims = readSession(token);
+
+  if (!claims) throw new HttpError(401, "Sign in required.");
+
+  const session = await getPrisma().session.findFirst({
+    where: { ...claims, revokedAt: null, expiresAt: { gt: new Date() } },
+    select: { user: { select: profile } },
+  });
+
+  if (!session) throw new HttpError(401, "Session expired.");
+
+  if (session.user.status !== "ACTIVE")
+    throw new HttpError(403, "Account unavailable.");
+
+  return session.user;
+}
+
+export async function logout(token: unknown) {
+  const claims = readSession(token);
+
+  if (!claims) return;
+
+  await getPrisma().session.updateMany({
+    where: { ...claims, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+}

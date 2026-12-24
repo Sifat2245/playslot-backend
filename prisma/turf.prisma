@@ -1,22 +1,37 @@
 model Turf {
-  id          String     @id @default(uuid()) @db.Uuid
-  ownerId     String     @db.Uuid
-  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Restrict)
-  name        String     @db.VarChar(100)
-  slug        String     @unique
-  description String
-  sport       String
-  city        String
-  area        String
-  address     String
-  price       Int
-  open        String     @db.VarChar(5)
-  close       String     @db.VarChar(5)
-  photos      String[]
-  amenities   String[]
-  status      TurfStatus @default(DRAFT)
-  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+  id                    String      @id @default(uuid()) @db.Uuid
+  ownerId               String      @db.Uuid
+  owner                 User        @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  name                  String      @db.VarChar(100)
+  slug                  String      @unique
+  description           String
+  sport                 String
+  city                  String
+  area                  String
+  address               String
+  phone                 String      @default("") @db.VarChar(25)
+  map                   String      @default("")
+  kind                  String      @default("Outdoor")
+  surface               String      @default("Artificial turf")
+  players               Int         @default(10)
+  lengthM               Float       @default(38)
+  widthM                Float       @default(22)
+  duration              Int         @default(60)
+  horizon               Int         @default(30)
+  days                  Int[]       @default([0, 1, 2, 3, 4, 5, 6])
+  deactivationRequested Boolean     @default(false)
+  images                TurfImage[]
+  price                 Int
+  open                  String      @db.VarChar(5)
+  close                 String      @db.VarChar(5)
+  photos                String[]
+  amenities             String[]
+  status                TurfStatus  @default(DRAFT)
+  generatedThrough String? @db.VarChar(10)
+  slots Slot[]
+  bookings Booking[]
+  createdAt             DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime    @updatedAt @db.Timestamptz(3)
 
   @@index([ownerId, status])
   @@index([createdAt])

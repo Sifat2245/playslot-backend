@@ -1,0 +1,11 @@
+model Slot {
+  turfId   String  @db.Uuid
+  turf     Turf    @relation(fields: [turfId], references: [id], onDelete: Cascade)
+  key      String  @db.VarChar(16)
+  duration Int
+  price    Int?
+  reason   String? @db.VarChar(150)
+  booking  Booking?
+
+  @@id([turfId, key])
+}

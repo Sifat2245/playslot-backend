@@ -22,6 +22,10 @@ const turfs = [
   {
     name: "Stadium Court B3",
     slug: "stadium-court-b3",
+    players: 14,
+    lengthM: 56,
+    widthM: 36,
+    surface: "Hybrid grass",
     area: "Banani",
     address: "Road 11, Banani, Dhaka",
     price: 1800,

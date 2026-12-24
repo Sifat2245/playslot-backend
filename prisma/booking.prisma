@@ -1,0 +1,27 @@
+model Booking {
+  id          String        @id
+  turfId      String        @db.Uuid
+  turf        Turf          @relation(fields: [turfId], references: [id], onDelete: Restrict)
+  key         String        @db.VarChar(16)
+  slotKey     String?       @db.VarChar(16)
+  slot        Slot?         @relation(fields: [turfId, slotKey], references: [turfId, key], onDelete: Restrict)
+  createdBy   String        @db.Uuid
+  name        String        @db.VarChar(70)
+  phone       String        @db.VarChar(25)
+  venue       String
+  sport       String
+  duration    Int
+  amount      Int
+  status      BookingStatus @default(APPROVED)
+  reason      String?
+  payment     PaymentStatus @default(UNPAID)
+  method      String?
+  paidBy      String?       @db.Uuid
+  paidAt      DateTime?     @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@unique([turfId, slotKey])
+  @@index([turfId, key])
+  @@index([createdAt])
+}

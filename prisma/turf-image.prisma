@@ -1,0 +1,8 @@
+model TurfImage {
+  id     String @id @default(uuid()) @db.Uuid
+  turfId String @db.Uuid
+  turf   Turf   @relation(fields: [turfId], references: [id], onDelete: Cascade)
+  data   Bytes
+
+  @@index([turfId])
+}

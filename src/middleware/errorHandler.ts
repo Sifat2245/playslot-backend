@@ -6,12 +6,12 @@ export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
   if (res.headersSent) return next(error);
 
   const problem =
-    error instanceof HttpError
-      ? error
-      : error?.type === "entity.parse.failed"
-        ? new HttpError(400, "Invalid JSON.")
-        : error?.type === "entity.too.large"
-          ? new HttpError(413, "Request too large.")
+    error?.type === "entity.too.large"
+      ? new HttpError(413, "The upload is too large. Choose smaller photos.")
+      : error instanceof HttpError
+        ? error
+        : error?.type === "entity.parse.failed"
+          ? new HttpError(400, "Invalid JSON.")
           : new HttpError(500, "Internal server error.");
 
   if (problem.status === 500)

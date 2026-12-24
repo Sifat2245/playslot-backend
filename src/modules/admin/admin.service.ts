@@ -15,27 +15,65 @@ export async function updateUser(current: string, id: string, body: Input) {
 
   await getPrisma().$transaction(
     async (tx) => {
-      const admin = await tx.user.count({
+      const admin = await tx.user.findUnique({
         where: { id: current, status: "ACTIVE", role: "ADMIN" },
+        select: { name: true },
       });
+
       if (!admin) throw new HttpError(403, "Admin access required.");
 
       const user = await tx.user.findUnique({
         where: { id, status: { not: "DELETED" } },
         select: {
           role: true,
+          status: true,
           _count: { select: { turfs: { where: { status: "ACTIVE" } } } },
         },
       });
 
       if (!user) throw new HttpError(404, "User not found.");
+      if (data.role === user.role || data.status === user.status)
+        throw new HttpError(
+          409,
+          "This account already has the requested role or status.",
+        );
+
       if (data.role && user.role === "OWNER" && user._count.turfs)
         throw new HttpError(
           409,
           "Resolve active turfs before changing this owner's role.",
         );
 
-      await tx.user.update({ where: { id }, data });
+      const updated = await tx.user.update({
+        where: { id },
+        data,
+        select: {
+          role: true,
+          status: true,
+          blockReason: true,
+          blockNotes: true,
+        },
+      });
+
+      const roleChanged = updated.role !== user.role;
+      const blocked = updated.status === "BLOCKED";
+
+      await tx.userAccessLog.create({
+        data: {
+          userId: id,
+          adminId: current,
+          adminName: admin.name,
+          action: roleChanged
+            ? "ROLE_CHANGED"
+            : blocked
+              ? "BLOCKED"
+              : "UNBLOCKED",
+          previousRole: user.role,
+          newRole: updated.role,
+          reason: roleChanged ? null : updated.blockReason,
+          notes: roleChanged ? null : updated.blockNotes,
+        },
+      });
 
       if (body.action !== "unblock") {
         await tx.session.updateMany({

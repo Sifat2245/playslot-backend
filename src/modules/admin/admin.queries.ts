@@ -88,6 +88,20 @@ export async function getAllUsers(query: Query, current: string) {
       createdAt: true,
       blockReason: true,
       blockNotes: true,
+      accessHistory: {
+        orderBy: { createdAt: "desc" },
+        take: 5,
+        select: {
+          id: true,
+          adminName: true,
+          action: true,
+          previousRole: true,
+          newRole: true,
+          reason: true,
+          notes: true,
+          createdAt: true,
+        },
+      },
       _count: { select: { turfs: true } },
     },
   });
@@ -113,11 +127,17 @@ export async function getAllUsers(query: Query, current: string) {
         status,
         blockReason,
         blockNotes,
+        accessHistory,
         _count,
         ...user
       }) => ({
         ...user,
         role: label(roles, role),
+        accessHistory: accessHistory.map((entry) => ({
+          ...entry,
+          previousRole: label(roles, entry.previousRole),
+          newRole: label(roles, entry.newRole),
+        })),
         memberSince: createdAt.toISOString().slice(0, 10),
         provider: "Email",
         block:

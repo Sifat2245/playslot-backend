@@ -1,0 +1,15 @@
+model UserAccessLog {
+  id           String           @id @default(uuid()) @db.Uuid
+  userId       String?          @db.Uuid
+  user         User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  adminId      String           @db.Uuid
+  adminName    String           @db.VarChar(100)
+  action       UserAccessAction
+  previousRole Role
+  newRole      Role
+  reason       String?          @db.VarChar(160)
+  notes        String?          @db.VarChar(600)
+  createdAt    DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+}

@@ -21,3 +21,9 @@ enum TurfStatus {
   INACTIVE
   SUSPENDED
 }
+
+enum UserAccessAction {
+  ROLE_CHANGED
+  BLOCKED
+  UNBLOCKED
+}

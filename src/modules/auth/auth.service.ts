@@ -56,6 +56,9 @@ export async function login(input: unknown) {
     throw new HttpError(401, "Incorrect email or password.");
   }
 
+  if (account.status === "BLOCKED")
+    throw new HttpError(403, "Your account is blocked.");
+
   if (account.status !== "ACTIVE")
     throw new HttpError(403, "Account unavailable.");
 

@@ -1,3 +1,8 @@
+import { raw } from "express";
+import { playerPayments } from "../modules/player/payments/payments.routes.js";
+import { webhook } from "../modules/player/payments/payments.controller.js";
+import { expireHolds } from "../middleware/expireHolds.js";
+import { playerBookings } from "../modules/player/bookings/bookings.routes.js";
 import { publicTurfs } from "../modules/public/turfs/turfs.routes.js";
 import { adminRoutes } from "../modules/admin/admin.routes.js";
 import { Router } from "express";
@@ -28,13 +33,20 @@ apiRouter.use((req, res, next) => {
   next();
 });
 
+apiRouter.post("/payments/webhook", raw({ type: "application/json" }), webhook);
+apiRouter.use("/player/payments", requireAuth(Role.PLAYER), playerPayments);
 apiRouter.use("/auth", authRoutes);
 apiRouter.use("/turfs", publicTurfs);
 
 // Mount each dashboard router after its role guard.
-apiRouter.use("/player", requireAuth(Role.PLAYER));
-apiRouter.use("/owner", requireAuth(Role.OWNER), ownerRoutes);
-apiRouter.use("/admin", requireAuth(Role.ADMIN), adminRoutes);
+apiRouter.use(
+  "/player/bookings",
+  requireAuth(Role.PLAYER),
+  expireHolds,
+  playerBookings,
+);
+apiRouter.use("/owner", requireAuth(Role.OWNER), expireHolds, ownerRoutes);
+apiRouter.use("/admin", requireAuth(Role.ADMIN), expireHolds, adminRoutes);
 apiRouter.get(
   "/turf-images/:id.webp",
   requireAuth(Role.OWNER, Role.ADMIN),

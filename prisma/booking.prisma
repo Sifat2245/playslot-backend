@@ -6,6 +6,11 @@ model Booking {
   slotKey     String?       @db.VarChar(16)
   slot        Slot?         @relation(fields: [turfId, slotKey], references: [turfId, key], onDelete: Restrict)
   createdBy   String        @db.Uuid
+  playerId    String?       @db.Uuid
+  player      User?         @relation(fields: [playerId], references: [id], onDelete: SetNull)
+  expiresAt   DateTime?     @db.Timestamptz(3)
+  checkoutId String? @unique
+  paymentIntentId String? @unique
   name        String        @db.VarChar(70)
   phone       String        @db.VarChar(25)
   venue       String
@@ -24,4 +29,6 @@ model Booking {
   @@unique([turfId, slotKey])
   @@index([turfId, key])
   @@index([createdAt])
+  @@index([playerId, createdAt])
+  @@index([expiresAt])
 }

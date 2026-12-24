@@ -17,6 +17,7 @@ model User {
   blockReason     String?        @db.VarChar(160)
   blockNotes      String?        @db.VarChar(600)
   turfs           Turf[]
+  bookings        Booking[]
   sessions        Session[]
   accessHistory   UserAccessLog[]
 }

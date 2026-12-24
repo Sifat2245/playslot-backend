@@ -11,15 +11,17 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 const production = process.env.NODE_ENV === "production";
 
 const frontendUrl = production
-  ? process.env.PRODUCTION_FRONTEND_URL ?? "https://playslot.sifatbuilds.dev"
-  : process.env.LOCAL_FRONTEND_URL ?? "http://localhost:3000";
+  ? (process.env.PRODUCTION_FRONTEND_URL ?? "https://playslot.sifatbuilds.dev")
+  : (process.env.LOCAL_FRONTEND_URL ?? "http://localhost:3000");
 
 const backendUrl = production
-  ? process.env.PRODUCTION_BACKEND_URL ?? "https://ps.sifatbuilds.dev"
-  : process.env.LOCAL_BACKEND_URL ?? `http://localhost:${port}`;
+  ? (process.env.PRODUCTION_BACKEND_URL ?? "https://ps.sifatbuilds.dev")
+  : (process.env.LOCAL_BACKEND_URL ?? `http://localhost:${port}`);
 
 export const env = {
   production,
+  stripeSecret: process.env.STRIPE_SECRET_KEY || process.env.STRIPEE_SECRET_KEY,
+  stripeWebhook: process.env.STRIPE_WEBHOOK_SECRET,
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? "1h",
   port,

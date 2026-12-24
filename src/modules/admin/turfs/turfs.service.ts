@@ -44,6 +44,7 @@ export async function getAllTurfs(query: Query, current: string) {
     skip: (pagination.page - 1) * size,
     take: size,
     include: {
+      _count: { select: { bookings: { where: { status: "APPROVED" } } } },
       owner: { select: { id: true, name: true, email: true, phone: true } },
     },
   });
@@ -67,7 +68,8 @@ export async function getAllTurfs(query: Query, current: string) {
       status: Object.keys(states),
       sort: ["Newest first", "Lowest price", "Highest price"],
     },
-    items: rows.map(({ photos, status, ...t }) => ({
+    items: rows.map(({ photos, status, _count, ...t }) => ({
+      confirmedBookings: _count.bookings,
       ...t,
       image: photos[0],
       status: label(states, status),

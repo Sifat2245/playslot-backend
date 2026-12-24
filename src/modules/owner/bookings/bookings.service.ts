@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { reserveSlot } from "../../shared/bookings/reserve-slot.js";
 import {
   BookingStatus,
   PaymentStatus,
@@ -7,9 +7,8 @@ import {
 import { getPrisma } from "../../../lib/prisma.js";
 import { HttpError } from "../../../shared/httpError.js";
 import { bookingRow } from "../../shared/bookings/booking-row.js";
-import { withTurf, checkId, checkWindow, inHours } from "../slots/calendar.js";
-import { rollWindow } from "../slots/generate.js";
-import { priceFor, slotKey, validDate } from "../slots/time.js";
+import { withTurf, checkId } from "../slots/calendar.js";
+import { slotKey, validDate } from "../slots/time.js";
 
 export function bookForPlayer(ownerId: string, body: Record<string, unknown>) {
   const { id, name, phone, paid, cash } = body;
@@ -33,43 +32,14 @@ export function bookForPlayer(ownerId: string, body: Record<string, unknown>) {
     throw new HttpError(400, "Choose the payment method.");
 
   return withTurf(ownerId, id, async (tx, turf, now) => {
-    if (turf.status !== "ACTIVE")
-      throw new HttpError(409, "Only active turfs can accept bookings.");
-    checkWindow(turf, key, now);
-    await rollWindow(tx, turf, now);
-
-    const slot = await tx.slot.findUnique({
-      where: { turfId_key: { turfId: id, key } },
-      include: { booking: true },
-    });
-    if (
-      !slot ||
-      slot.reason ||
-      slot.booking ||
-      !inHours(turf, key, slot.duration)
-    )
-      throw new HttpError(409, "This slot is no longer available.");
-
-    const amount = slot.price ?? priceFor(turf.price, slot.duration);
-    if (amount !== body.price || slot.duration !== body.duration)
-      throw new HttpError(
-        409,
-        "The schedule or price changed. Review the slot again.",
-      );
+    const reservation = await reserveSlot(tx, turf, now, key, body);
 
     const booking = await tx.booking.create({
       data: {
-        id: "BK-" + randomUUID().replaceAll("-", "").slice(0, 16).toUpperCase(),
-        turfId: id,
-        key,
-        slotKey: key,
+        ...reservation,
         createdBy: ownerId,
-        venue: turf.name,
-        sport: turf.sport,
         name: name.trim(),
         phone: phone.trim(),
-        duration: slot.duration,
-        amount,
         payment: paid ? "PAID" : "UNPAID",
         method: paid ? (cash ? "Cash" : "Offline") : null,
         paidAt: paid ? new Date() : null,
@@ -129,6 +99,8 @@ export async function updateBooking(
 
   switch (body.action) {
     case "record-payment":
+      where.playerId = null;
+      where.checkoutId = null;
       where.payment = "UNPAID";
       where.status = { in: ["APPROVED", "COMPLETED"] };
       data = {

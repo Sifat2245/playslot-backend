@@ -1,3 +1,4 @@
+import { downloadReceipt } from "../shared/payments/downloads.controller.js";
 import * as payments from "./payments/payments.controller.js";
 import * as bookings from "./bookings/bookings.controller.js";
 import { slotRoutes } from "./slots/slots.routes.js";
@@ -23,3 +24,4 @@ ownerRoutes.patch("/bookings/:id", json(), bookings.updateBooking);
 ownerRoutes.get("/activity", overview.getActivity);
 
 ownerRoutes.get("/payments", payments.list);
+ownerRoutes.get("/payments/:transaction/receipt", downloadReceipt);

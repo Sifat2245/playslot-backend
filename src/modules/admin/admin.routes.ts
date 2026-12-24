@@ -1,3 +1,4 @@
+import { downloadReceipt } from "../shared/payments/downloads.controller.js";
 import * as payments from "./payments/payments.controller.js";
 import * as bookings from "./bookings/bookings.controller.js";
 import { json, Router } from "express";
@@ -18,3 +19,4 @@ adminRoutes.patch("/turfs/:id", json(), turfs.updateTurf);
 adminRoutes.get("/bookings", bookings.list);
 
 adminRoutes.get("/payments", payments.list);
+adminRoutes.get("/payments/:transaction/receipt", downloadReceipt);

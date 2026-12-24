@@ -29,6 +29,8 @@ The deployed API base is `https://ps.sifatbuilds.dev/api/v1`. Paths below are re
 | `/admin` | Admin | Manage users and roles, block accounts, review venues and monitor all bookings and payments |
 | `/payments/webhook` | Signed Stripe events | Reconcile completed and expired Checkout sessions |
 
+Each dashboard supports `GET /api/v1/{role}/payments/:transaction/receipt` for PDF receipts. Players can download their own receipts, owners can download receipts for their turfs and admins can access all receipts. Owners and admins can append `export=csv` to their payments query to download all matching rows.
+
 ## Public turf directory
 
 `GET /api/v1/turfs?area=Mirpur&time=open&sort=low&page=1&limit=6` requests the first six matching venues in ascending price order.

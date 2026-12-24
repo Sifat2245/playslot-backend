@@ -4,7 +4,6 @@ import {
   type Prisma,
 } from "../../generated/prisma/client.js";
 import { getPrisma } from "../../lib/prisma.js";
-import { HttpError } from "../../shared/httpError.js";
 import { bookingRow } from "../shared/bookings/booking-row.js";
 import { publicPhoto } from "../public/turfs/turfs.service.js";
 import { localTime, validDate, shift } from "../owner/slots/time.js";
@@ -132,18 +131,4 @@ export async function history(
     ],
   });
   return { items: rows.map(playerRow), total, limit, page, pages };
-}
-
-export async function paymentReceipt(playerId: string, transaction: string) {
-  const row = await getPrisma().booking.findFirst({
-    where: {
-      playerId,
-      paymentIntentId: transaction,
-      paidAt: { not: null },
-      payment: { in: ["PAID", "REFUND_PENDING", "REFUNDED"] },
-    },
-    include: details,
-  });
-  if (!row) throw new HttpError(404, "Receipt unavailable.");
-  return playerRow(row);
 }

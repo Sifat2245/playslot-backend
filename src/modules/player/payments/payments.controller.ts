@@ -1,4 +1,4 @@
-import { history, paymentTotals, paymentReceipt } from "../history.js";
+import { history, paymentTotals } from "../history.js";
 import { CatchAsync } from "../../../shared/catchAsync.js";
 import { sendResponse } from "../../../shared/sendResponse.js";
 import * as service from "./payments.service.js";
@@ -46,18 +46,5 @@ export const list = CatchAsync(async (req, res) => {
     success: true,
     message: "Payments loaded.",
     data: { ...rows, summary },
-  });
-});
-
-export const receipt = CatchAsync(async (req, res) => {
-  const data = await paymentReceipt(
-    req.user!.id,
-    String(req.params.transaction),
-  );
-  sendResponse(res, {
-    statusCode: 200,
-    success: true,
-    message: "Receipt loaded.",
-    data,
   });
 });

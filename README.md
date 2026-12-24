@@ -58,7 +58,7 @@ On first Google sign-in, the API returns `requiresRole: true` and the verified e
 
 Registration accepts players and owners. Passwords are hashed with Argon2id. Login issues a signed JWT in the HttpOnly `playslot_session` cookie, keeping the token out of browser JavaScript. The cookie uses SameSite=Lax and Secure in production.
 
-The `requireAuth` middleware checks the JWT, database session, account status and allowed roles. Services scope private records to the signed-in user. Checking the session in PostgreSQL lets logout and account blocking revoke access before the token expires.
+The `verifyToken` middleware checks the JWT, database session and account status, then attaches the user to the request. On role-restricted routes, `authorize` checks the current role against the allowed roles. Services scope private records to the signed-in user. Checking the session in PostgreSQL lets logout and account blocking revoke access before the token expires.
 
 ## Reservation design
 

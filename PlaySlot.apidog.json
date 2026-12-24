@@ -1,0 +1,1960 @@
+{
+  "info": {
+    "name": "PlaySlot API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Local server http://localhost:5000. Set baseUrl to https://ps.sifatbuilds.dev for production. Sign in under Authentication using the cookie jar. Choose player, owner or admin @playslot.example. Set IDs from list responses. Dates and slot keys use Dhaka time. Run requests individually on a test database. This collection includes destructive operations."
+  },
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "API root",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Log in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Set email to player@playslot.example, owner@playslot.example or admin@playslot.example. Retain the playslot_session cookie for private requests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            },
+            "description": "Use a unique email and at least eight password characters. Choose PLAYER or OWNER.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Player\",\n  \"email\": \"demo@example.com\",\n  \"phone\": \"01700000000\",\n  \"role\": \"PLAYER\",\n  \"password\": \"{{registrationPassword}}\",\n  \"confirmPassword\": \"{{registrationPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sign in with Google",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/google",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "google"
+              ]
+            },
+            "description": "Supply a Google ID token. If requiresRole is true, repeat with an additional role field set to player or owner.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"credential\": \"{{googleCredential}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Log out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Profile",
+          "item": [
+            {
+              "name": "My profile",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Update profile",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "description": "Optional avatar. Players may include sports. Owners may include business, businessPhone, businessAddress and logo.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Demo Player\",\n  \"phone\": \"01700000000\",\n  \"address\": \"Dhaka\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Profile image",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/me/images/{{imageId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "me",
+                    "images",
+                    "{{imageId}}"
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Change password",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/change-password",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "change-password"
+                  ]
+                },
+                "description": "Use a disposable test account.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"{{newPassword}}\",\n  \"confirmPassword\": \"{{newPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Delete account",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/auth/me",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "auth",
+                    "me"
+                  ]
+                },
+                "description": "Destructive. Set confirmDelete to true only for a disposable test account. Google users supply credential instead of currentPassword.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"currentPassword\": \"{{password}}\",\n  \"confirmDelete\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Public",
+      "item": [
+        {
+          "name": "Turfs",
+          "item": [
+            {
+              "name": "Browse turfs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/turfs?page=1&limit=6",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "turfs"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "6",
+                      "disabled": false
+                    },
+                    {
+                      "key": "area",
+                      "value": "Mirpur",
+                      "disabled": true
+                    },
+                    {
+                      "key": "size",
+                      "value": "10,14",
+                      "disabled": true
+                    },
+                    {
+                      "key": "surface",
+                      "value": "Artificial turf",
+                      "disabled": true
+                    },
+                    {
+                      "key": "amenities",
+                      "value": "Parking,Floodlights",
+                      "disabled": true
+                    },
+                    {
+                      "key": "max",
+                      "value": "3000",
+                      "disabled": true
+                    },
+                    {
+                      "key": "time",
+                      "value": "open",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "low",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Use low or high for price sort. Time accepts open or HH:mm. Limits are 2, 3, 6, 9 and 12."
+              }
+            },
+            {
+              "name": "Areas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/turfs/options/areas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "turfs",
+                    "options",
+                    "areas"
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Filter options",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/turfs/options/filters",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "turfs",
+                    "options",
+                    "filters"
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Turf and schedule",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/turfs/{{slug}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "turfs",
+                    "{{slug}}"
+                  ]
+                },
+                "description": "Copy the turf ID and choose an available date and time. Set slotKey to YYYY-MM-DDTHH:mm."
+              }
+            },
+            {
+              "name": "Public turf photo",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/turfs/images/{{imageId}}.webp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "turfs",
+                    "images",
+                    "{{imageId}}.webp"
+                  ]
+                },
+                "description": ""
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Shared",
+      "item": [
+        {
+          "name": "Private turf photo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/turf-images/{{imageId}}.webp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "turf-images",
+                "{{imageId}}.webp"
+              ]
+            },
+            "description": "Owner or admin session required."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Player",
+      "item": [
+        {
+          "name": "Dashboard overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/player/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "player",
+                "overview"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Bookings",
+          "item": [
+            {
+              "name": "My bookings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/player/bookings?page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "player",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "from",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "to",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "oldest",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "Upcoming",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Active hold",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/player/bookings/hold?turfId={{turfId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "player",
+                    "bookings",
+                    "hold"
+                  ],
+                  "query": [
+                    {
+                      "key": "turfId",
+                      "value": "{{turfId}}",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Hold a slot",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/player/bookings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "player",
+                    "bookings"
+                  ]
+                },
+                "description": "Use a future available slot. Set price and duration to the numeric values returned by the schedule. Copy the returned booking ID for checkout.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"turfId\": \"{{turfId}}\",\n  \"key\": \"{{slotKey}}\",\n  \"phone\": \"01700000000\",\n  \"price\": 1500,\n  \"duration\": 60\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Release hold",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/player/bookings/{{bookingId}}/hold",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "player",
+                    "bookings",
+                    "{{bookingId}}",
+                    "hold"
+                  ]
+                },
+                "description": ""
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payments",
+          "item": [
+            {
+              "name": "Payment history",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/player/payments?page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "player",
+                    "payments"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "from",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "to",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "oldest",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "Paid",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Start Stripe Checkout",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/player/payments/{{bookingId}}/checkout",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "player",
+                    "payments",
+                    "{{bookingId}}",
+                    "checkout"
+                  ]
+                },
+                "description": "Open the returned Checkout URL while the hold is active."
+              }
+            },
+            {
+              "name": "Check payment status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/player/payments/{{bookingId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "player",
+                    "payments",
+                    "{{bookingId}}"
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Download PDF receipt",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/player/payments/{{transaction}}/receipt",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "player",
+                    "payments",
+                    "{{transaction}}",
+                    "receipt"
+                  ]
+                },
+                "description": "Set transaction to the payment transaction ID, including the OFF- prefix for offline payments."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Owner",
+      "item": [
+        {
+          "name": "Dashboard overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/owner/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "owner",
+                "overview"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Recent activity",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/owner/activity",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "owner",
+                "activity"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Bookings",
+          "item": [
+            {
+              "name": "Turf bookings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/bookings?page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "date",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "turf",
+                      "value": "{{turfId}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "Approved",
+                      "disabled": true
+                    },
+                    {
+                      "key": "payment",
+                      "value": "Paid",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "oldest",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Book for a player",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/bookings",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "bookings"
+                  ]
+                },
+                "description": "Use a future available slot. Set price and duration to the numeric values returned by the schedule.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": \"{{turfId}}\",\n  \"name\": \"Demo Player\",\n  \"key\": \"{{slotKey}}\",\n  \"phone\": \"01700000000\",\n  \"price\": 1500,\n  \"duration\": 60,\n  \"paid\": false,\n  \"cash\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Update booking",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/bookings/{{bookingId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "bookings",
+                    "{{bookingId}}"
+                  ]
+                },
+                "description": "Record payment for an unpaid direct booking. To complete an approved game send {\"action\":\"complete\"}.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"record-payment\",\n  \"cash\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payments",
+          "item": [
+            {
+              "name": "Payments and CSV export",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/payments?page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "payments"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "from",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "to",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "payment",
+                      "value": "Paid",
+                      "disabled": true
+                    },
+                    {
+                      "key": "turf",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "method",
+                      "value": "Cash",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "Highest amount",
+                      "disabled": true
+                    },
+                    {
+                      "key": "export",
+                      "value": "csv",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Enable export=csv to download all matching transactions."
+              }
+            },
+            {
+              "name": "Download PDF receipt",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/payments/{{transaction}}/receipt",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "payments",
+                    "{{transaction}}",
+                    "receipt"
+                  ]
+                },
+                "description": "Set transaction to the payment transaction ID, including the OFF- prefix for offline payments."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Turfs",
+          "item": [
+            {
+              "name": "My turfs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs"
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Turf details",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}"
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Create turf",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs"
+                  ]
+                },
+                "description": "Replace the 1px sample with a JPEG, PNG or WebP data URL. Include up to eight photos.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Sample Arena\",\n  \"sport\": \"Football\",\n  \"description\": \"Outdoor football pitch in Mirpur.\",\n  \"kind\": \"Outdoor\",\n  \"surface\": \"Artificial turf\",\n  \"players\": 10,\n  \"lengthM\": 40,\n  \"widthM\": 20,\n  \"city\": \"Dhaka\",\n  \"area\": \"Mirpur\",\n  \"address\": \"Mirpur 10, Dhaka\",\n  \"map\": \"\",\n  \"phone\": \"01700000000\",\n  \"price\": 1500,\n  \"horizon\": 30,\n  \"photos\": [\n    \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"\n  ],\n  \"amenities\": [\n    \"Parking\",\n    \"Floodlights\"\n  ],\n  \"open\": \"06:00\",\n  \"close\": \"23:00\",\n  \"duration\": 60,\n  \"days\": [\n    0,\n    1,\n    2,\n    3,\n    4,\n    5,\n    6\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Update turf",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}"
+                  ]
+                },
+                "description": "Send the full editable record. Retain existing photo URLs to keep those images. Replace sample values before sending.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Sample Arena\",\n  \"sport\": \"Football\",\n  \"description\": \"Outdoor football pitch in Mirpur.\",\n  \"kind\": \"Outdoor\",\n  \"surface\": \"Artificial turf\",\n  \"players\": 10,\n  \"lengthM\": 40,\n  \"widthM\": 20,\n  \"city\": \"Dhaka\",\n  \"area\": \"Mirpur\",\n  \"address\": \"Mirpur 10, Dhaka\",\n  \"map\": \"\",\n  \"phone\": \"01700000000\",\n  \"price\": 1500,\n  \"horizon\": 30,\n  \"photos\": [\n    \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\"\n  ],\n  \"amenities\": [\n    \"Parking\",\n    \"Floodlights\"\n  ],\n  \"open\": \"06:00\",\n  \"close\": \"23:00\",\n  \"duration\": 60,\n  \"days\": [\n    0,\n    1,\n    2,\n    3,\n    4,\n    5,\n    6\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Request deactivation",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}/deactivation",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}",
+                    "deactivation"
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Delete turf",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}"
+                  ]
+                },
+                "description": "Destructive. Use a disposable test turf."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Slots",
+          "item": [
+            {
+              "name": "Seven-day schedule",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}/slots?date={{date}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}",
+                    "slots"
+                  ],
+                  "query": [
+                    {
+                      "key": "date",
+                      "value": "{{date}}",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "Set date to the first day in YYYY-MM-DD format."
+              }
+            },
+            {
+              "name": "Generate slots",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}/slots/generate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}",
+                    "slots",
+                    "generate"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"open\": \"06:00\",\n  \"close\": \"23:00\",\n  \"duration\": 60,\n  \"days\": [\n    0,\n    1,\n    2,\n    3,\n    4,\n    5,\n    6\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Add slot",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}/slots",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}",
+                    "slots"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{slotKey}}\",\n  \"price\": 1500\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Change slot price",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}/slots",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}",
+                    "slots"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{slotKey}}\",\n  \"price\": 1800\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Block slots",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}/slots/block",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}",
+                    "slots",
+                    "block"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"keys\": [\n    \"{{slotKey}}\"\n  ],\n  \"reason\": \"Maintenance\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Unblock slot",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}/slots/unblock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}",
+                    "slots",
+                    "unblock"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{slotKey}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Delete slot",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/owner/turfs/{{turfId}}/slots",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "owner",
+                    "turfs",
+                    "{{turfId}}",
+                    "slots"
+                  ]
+                },
+                "description": "",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"key\": \"{{slotKey}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/overview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "overview"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Bookings",
+          "item": [
+            {
+              "name": "All bookings",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/bookings?page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "bookings"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "from",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "to",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "turf",
+                      "value": "{{turfId}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "Approved",
+                      "disabled": true
+                    },
+                    {
+                      "key": "payment",
+                      "value": "Paid",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sport",
+                      "value": "Football",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payments",
+          "item": [
+            {
+              "name": "Payments and CSV export",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/payments?page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "payments"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "from",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "to",
+                      "value": "{{date}}",
+                      "disabled": true
+                    },
+                    {
+                      "key": "payment",
+                      "value": "Paid",
+                      "disabled": true
+                    },
+                    {
+                      "key": "owner",
+                      "value": "Tanvir",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "Highest amount",
+                      "disabled": true
+                    },
+                    {
+                      "key": "export",
+                      "value": "csv",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": "Enable export=csv to download all matching transactions."
+              }
+            },
+            {
+              "name": "Download PDF receipt",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/payments/{{transaction}}/receipt",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "payments",
+                    "{{transaction}}",
+                    "receipt"
+                  ]
+                },
+                "description": "Set transaction to the payment transaction ID, including the OFF- prefix for offline payments."
+              }
+            }
+          ]
+        },
+        {
+          "name": "Users",
+          "item": [
+            {
+              "name": "All users",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users?page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "users"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "role",
+                      "value": "Player",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "Active",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "Oldest first",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Change role, block or unblock",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users/{{userId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "users",
+                    "{{userId}}"
+                  ]
+                },
+                "description": "Roles are Player, Turf Owner and Admin. Block with {\"action\":\"block\",\"reason\":\"Policy violation\",\"notes\":\"\"} or unblock with {\"action\":\"unblock\"}.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"role\",\n  \"role\": \"Turf Owner\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Turfs",
+          "item": [
+            {
+              "name": "All turfs",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/turfs?page=1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "turfs"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1",
+                      "disabled": false
+                    },
+                    {
+                      "key": "q",
+                      "value": "Arena",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sport",
+                      "value": "Football",
+                      "disabled": true
+                    },
+                    {
+                      "key": "location",
+                      "value": "Dhaka",
+                      "disabled": true
+                    },
+                    {
+                      "key": "status",
+                      "value": "Active",
+                      "disabled": true
+                    },
+                    {
+                      "key": "sort",
+                      "value": "Lowest price",
+                      "disabled": true
+                    }
+                  ]
+                },
+                "description": ""
+              }
+            },
+            {
+              "name": "Change turf status",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/turfs/{{turfId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "turfs",
+                    "{{turfId}}"
+                  ]
+                },
+                "description": "Actions are activate, deactivate, suspend and restore.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"action\": \"activate\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stripe",
+      "item": [
+        {
+          "name": "Checkout webhook",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Stripe-Signature",
+                "value": "{{stripeSignature}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/webhook",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "payments",
+                "webhook"
+              ]
+            },
+            "description": "Illustrative only. A genuine Stripe signature must match the exact raw body. Use a signed test event. Never put the webhook secret in this request.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"checkout.session.completed\",\n  \"data\": {\n    \"object\": {\n      \"id\": \"cs_test_example\"\n    }\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "player@playslot.example",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "12345678",
+      "type": "string"
+    },
+    {
+      "key": "turfId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "slug",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "transaction",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "imageId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "date",
+      "value": "2026-12-26",
+      "type": "string"
+    },
+    {
+      "key": "slotKey",
+      "value": "2026-12-26T18:00",
+      "type": "string"
+    },
+    {
+      "key": "googleCredential",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stripeSignature",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newPassword",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "registrationPassword",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

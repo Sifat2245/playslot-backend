@@ -9,7 +9,8 @@ import { adminRoutes } from "../modules/admin/admin.routes.js";
 import { Router } from "express";
 import { env } from "../config/env.js";
 import { Role } from "../generated/prisma/enums.js";
-import { requireAuth } from "../middleware/requireAuth.js";
+import { verifyToken } from "../middleware/verifyToken.js";
+import { authorize } from "../middleware/authorize.js";
 import { authRoutes } from "../modules/auth/auth.routes.js";
 import { ownerRoutes } from "../modules/owner/owner.routes.js";
 import { turfImage } from "../modules/owner/turfs/turfs.controller.js";
@@ -35,27 +36,31 @@ apiRouter.use((req, res, next) => {
 });
 
 apiRouter.post("/payments/webhook", raw({ type: "application/json" }), webhook);
-apiRouter.get(
-  "/player/overview",
-  requireAuth(Role.PLAYER),
-  expireHolds,
-  overview,
-);
-apiRouter.use("/player/payments", requireAuth(Role.PLAYER), playerPayments);
 apiRouter.use("/auth", authRoutes);
 apiRouter.use("/turfs", publicTurfs);
 
-// Mount each dashboard router after its role guard.
+apiRouter.use("/player", verifyToken, authorize(Role.PLAYER));
+apiRouter.get("/player/overview", expireHolds, overview);
+apiRouter.use("/player/payments", playerPayments);
+apiRouter.use("/player/bookings", expireHolds, playerBookings);
+
 apiRouter.use(
-  "/player/bookings",
-  requireAuth(Role.PLAYER),
+  "/owner",
+  verifyToken,
+  authorize(Role.OWNER),
   expireHolds,
-  playerBookings,
+  ownerRoutes,
 );
-apiRouter.use("/owner", requireAuth(Role.OWNER), expireHolds, ownerRoutes);
-apiRouter.use("/admin", requireAuth(Role.ADMIN), expireHolds, adminRoutes);
+apiRouter.use(
+  "/admin",
+  verifyToken,
+  expireHolds,
+  adminRoutes,
+);
+
 apiRouter.get(
   "/turf-images/:id.webp",
-  requireAuth(Role.OWNER, Role.ADMIN),
+  verifyToken,
+  authorize(Role.OWNER, Role.ADMIN),
   turfImage,
 );

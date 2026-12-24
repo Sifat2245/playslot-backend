@@ -1,6 +1,6 @@
 import { json, Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import { requireAuth } from "../../middleware/requireAuth.js";
+import { verifyToken } from "../../middleware/verifyToken.js";
 import { HttpError } from "../../shared/httpError.js";
 import * as controller from "./auth.controller.js";
 
@@ -19,27 +19,21 @@ const limit = rateLimit({
 authRoutes.post("/register", limit, json(), controller.register);
 authRoutes.post("/google", limit, json({ limit: "12kb" }), controller.google);
 authRoutes.post("/login", limit, json(), controller.login);
-authRoutes.get("/me", requireAuth(), controller.me);
+authRoutes.get("/me", verifyToken, controller.me);
 authRoutes.patch(
   "/me",
-  requireAuth(),
+  verifyToken,
   json({ limit: "3mb" }),
   controller.updateProfile,
 );
-authRoutes.get("/me/images/:id", requireAuth(), controller.profileImage);
+authRoutes.get("/me/images/:id", verifyToken, controller.profileImage);
 authRoutes.post("/logout", controller.logout);
 
 authRoutes.patch(
   "/change-password",
-  requireAuth(),
+  verifyToken,
   limit,
   json(),
   controller.changePassword,
 );
-authRoutes.delete(
-  "/me",
-  requireAuth(),
-  limit,
-  json(),
-  controller.deleteAccount,
-);
+authRoutes.delete("/me", verifyToken, limit, json(), controller.deleteAccount);

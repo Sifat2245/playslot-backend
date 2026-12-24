@@ -81,6 +81,12 @@ export async function deleteAccount(id: string, input: unknown) {
 
   await getPrisma().$transaction(
     async (tx) => {
+      if (await tx.turf.count({ where: { ownerId: id } }))
+        throw new HttpError(
+          409,
+          "Transfer or remove your turfs before deleting your account.",
+        );
+
       if (where.role === "ADMIN") {
         const otherAdmin = await tx.user.findFirst({
           where: { id: { not: id }, role: "ADMIN", status: "ACTIVE" },

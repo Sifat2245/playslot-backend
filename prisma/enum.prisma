@@ -14,3 +14,10 @@ enum ProfileImageKind {
   AVATAR
   LOGO
 }
+
+enum TurfStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}

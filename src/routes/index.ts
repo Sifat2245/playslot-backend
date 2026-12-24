@@ -1,3 +1,4 @@
+import { adminRoutes } from "../modules/admin/admin.routes.js";
 import { Router } from "express";
 import { env } from "../config/env.js";
 import { Role } from "../generated/prisma/enums.js";
@@ -29,4 +30,4 @@ apiRouter.use("/auth", authRoutes);
 // Mount each dashboard router after its role guard.
 apiRouter.use("/player", requireAuth(Role.PLAYER));
 apiRouter.use("/owner", requireAuth(Role.OWNER));
-apiRouter.use("/admin", requireAuth(Role.ADMIN));
+apiRouter.use("/admin", requireAuth(Role.ADMIN), adminRoutes);

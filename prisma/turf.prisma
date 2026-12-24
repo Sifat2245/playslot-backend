@@ -1,0 +1,23 @@
+model Turf {
+  id          String     @id @default(uuid()) @db.Uuid
+  ownerId     String     @db.Uuid
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+  name        String     @db.VarChar(100)
+  slug        String     @unique
+  description String
+  sport       String
+  city        String
+  area        String
+  address     String
+  price       Int
+  open        String     @db.VarChar(5)
+  close       String     @db.VarChar(5)
+  photos      String[]
+  amenities   String[]
+  status      TurfStatus @default(DRAFT)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@index([ownerId, status])
+  @@index([createdAt])
+}

@@ -29,6 +29,21 @@ The deployed API base is `https://ps.sifatbuilds.dev/api/v1`. Paths below are re
 | `/admin` | Admin | Manage users and roles, block accounts, review venues and monitor all bookings and payments |
 | `/payments/webhook` | Signed Stripe events | Reconcile completed and expired Checkout sessions |
 
+## Public turf directory
+
+`GET /api/v1/turfs?area=Mirpur&time=open&sort=low&page=1&limit=6` requests the first six matching venues in ascending price order.
+
+| Query | Meaning |
+| --- | --- |
+| `q`, `area` | Case-insensitive search across name and area, plus an exact area filter |
+| `size`, `surface` | Comma-separated selections, matching any value within each filter |
+| `amenities` | Comma-separated facilities that must all be present |
+| `max`, `time` | Maximum hourly price in taka and availability at `HH:mm` Dhaka time or `open` for any future slot |
+| `sort` | `low` or `high` for price, newest first by default |
+| `page`, `limit` | Pages start at 1. Choose 2, 3, 6, 9 or 12 records per page. The default is 6. |
+
+PostgreSQL filters and sorts before pagination. The response includes card summaries in `data` and `page`, `limit`, `total` and `totalPages` in `meta`. The directory gets its choices from `/turfs/options/filters`. The footer uses `/turfs/options/areas`. Full schedules are available on `/turfs/:slug`.
+
 ## Authentication
 
 Registration accepts players and owners. Passwords are hashed with Argon2id. Login issues a signed JWT in the HttpOnly `playslot_session` cookie, keeping the token out of browser JavaScript. The cookie uses SameSite=Lax and Secure in production.

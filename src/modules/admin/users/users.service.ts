@@ -55,6 +55,7 @@ export async function getAllUsers(query: Query, current: string) {
       role: true,
       status: true,
       createdAt: true,
+      provider: true,
       blockReason: true,
       blockNotes: true,
       accessHistory: {
@@ -94,6 +95,7 @@ export async function getAllUsers(query: Query, current: string) {
         createdAt,
         role,
         status,
+        provider,
         blockReason,
         blockNotes,
         accessHistory,
@@ -108,7 +110,7 @@ export async function getAllUsers(query: Query, current: string) {
           newRole: label(roles, entry.newRole),
         })),
         memberSince: createdAt.toISOString().slice(0, 10),
-        provider: "Email",
+        provider: provider === "GOOGLE" ? "Google" : "Email",
         block:
           status === "BLOCKED"
             ? { reason: blockReason, notes: blockNotes }

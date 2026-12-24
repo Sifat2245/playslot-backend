@@ -9,7 +9,9 @@ model User {
   businessPhone   String?        @db.VarChar(25)
   businessAddress String?        @db.VarChar(180)
   images          ProfileImage[]
-  passwordHash    String
+  passwordHash    String?
+  provider        AuthProvider @default(EMAIL)
+  googleId        String? @unique
   role            Role           @default(PLAYER)
   status          AccountStatus  @default(ACTIVE)
   createdAt       DateTime       @default(now()) @db.Timestamptz(3)

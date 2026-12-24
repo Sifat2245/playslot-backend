@@ -20,6 +20,7 @@ const backendUrl = production
 
 export const env = {
   production,
+  googleClientId: process.env.GOOGLE_CLIENT_ID?.trim(),
   stripeSecret: process.env.STRIPE_SECRET_KEY || process.env.STRIPEE_SECRET_KEY,
   stripeWebhook: process.env.STRIPE_WEBHOOK_SECRET,
   jwtSecret: process.env.JWT_SECRET,

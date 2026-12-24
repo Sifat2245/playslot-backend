@@ -1,3 +1,4 @@
+import { googleLogin } from "./google.service.js";
 import type { RequestHandler } from "express";
 import { CatchAsync } from "../../shared/catchAsync.js";
 import { sendResponse } from "../../shared/sendResponse.js";
@@ -18,18 +19,35 @@ export const register = CatchAsync(async (req, res) => {
   });
 });
 
-export const login = CatchAsync(async (req, res) => {
-  const { user, token, maxAge } = await auth.login(req.body);
+function signIn(authenticate: typeof auth.login | typeof googleLogin) {
+  return CatchAsync(async (req, res) => {
+    const result = await authenticate(req.body);
 
-  res.cookie(cookieName, token, { ...cookieOptions, maxAge });
+    if ("requiresRole" in result) {
+      sendResponse(res, {
+        statusCode: 200,
+        success: true,
+        message: "Choose your account type.",
+        data: result,
+      });
+      return;
+    }
 
-  sendResponse(res, {
-    statusCode: 200,
-    success: true,
-    message: "Signed in.",
-    data: user,
+    const { user, token, maxAge } = result;
+
+    res.cookie(cookieName, token, { ...cookieOptions, maxAge });
+
+    sendResponse(res, {
+      statusCode: 200,
+      success: true,
+      message: "Signed in.",
+      data: user,
+    });
   });
-});
+}
+
+export const login = signIn(auth.login);
+export const google = signIn(googleLogin);
 
 export const me: RequestHandler = (req, res) => {
   sendResponse(res, {

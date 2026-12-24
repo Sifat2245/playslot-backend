@@ -44,6 +44,14 @@ The deployed API base is `https://ps.sifatbuilds.dev/api/v1`. Paths below are re
 
 PostgreSQL filters and sorts before pagination. The response includes card summaries in `data` and `page`, `limit`, `total` and `totalPages` in `meta`. The directory gets its choices from `/turfs/options/filters`. The footer uses `/turfs/options/areas`. Full schedules are available on `/turfs/:slug`.
 
+## Google sign-in
+
+Create a Web application client in [Google Cloud](https://console.cloud.google.com/auth/clients). Add `http://localhost:3000` and `https://playslot.sifatbuilds.dev` to **Authorized JavaScript origins**. Add any other frontend origin you actually use, including its port. Set the same Web client ID in `GOOGLE_CLIENT_ID` on the API and `NEXT_PUBLIC_GOOGLE_CLIENT_ID` on the frontend before building. Restart local servers after editing environment files.
+
+The [Google Identity Services button](https://developers.google.com/identity/gsi/web/guides/display-button) returns an ID token in the browser. The frontend posts it as `credential` to `POST /api/v1/auth/google`. Express [verifies the ID token](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) and verified email, identifies the account by Google's subject ID and checks for an existing account. This popup flow needs no client secret or redirect URI.
+
+On first Google sign-in, the API returns `requiresRole: true` and the verified email. Choosing Player or Turf Owner resubmits the credential with `role` set to `player` or `owner`. The server verifies the credential again before creating the account and session. Returning users retain their stored role. Existing password accounts must use their original sign-in method. Account deletion requires verification with the same Google account.
+
 ## Authentication
 
 Registration accepts players and owners. Passwords are hashed with Argon2id. Login issues a signed JWT in the HttpOnly `playslot_session` cookie, keeping the token out of browser JavaScript. The cookie uses SameSite=Lax and Secure in production.

@@ -1,3 +1,4 @@
+import { verifyGoogle } from "./google.service.js";
 import argon2 from "argon2";
 import { Prisma } from "../../generated/prisma/client.js";
 import { getPrisma } from "../../lib/prisma.js";
@@ -23,7 +24,10 @@ async function verifyPassword(id: string, input: unknown) {
     select: { passwordHash: true, role: true },
   });
 
-  if (!user || !(await argon2.verify(user.passwordHash, currentPassword))) {
+  if (
+    !user?.passwordHash ||
+    !(await argon2.verify(user.passwordHash, currentPassword))
+  ) {
     throw new HttpError(403, "Incorrect current password.");
   }
 
@@ -72,12 +76,25 @@ export async function changePassword(id: string, input: unknown) {
   });
 }
 
-export async function deleteAccount(id: string, input: unknown) {
-  const where = await verifyPassword(id, input);
+async function verifyGoogleOwner(id: string, credential: unknown) {
+  const { googleId } = await verifyGoogle(credential);
+  const user = await getPrisma().user.findUnique({
+    where: { id, googleId, status: "ACTIVE" },
+    select: { role: true },
+  });
+  if (!user) throw new HttpError(403, "Choose your own Google account.");
+  return { id, googleId, status: "ACTIVE" as const, role: user.role };
+}
 
-  if ((input as Record<string, unknown>).confirmDelete !== true) {
+export async function deleteAccount(id: string, input: unknown) {
+  const body = input as Record<string, unknown> | undefined;
+  if (body?.confirmDelete !== true) {
     throw new HttpError(400, "Confirm permanent account deletion.");
   }
+
+  const where = body.credential
+    ? await verifyGoogleOwner(id, body.credential)
+    : await verifyPassword(id, input);
 
   await getPrisma().$transaction(
     async (tx) => {

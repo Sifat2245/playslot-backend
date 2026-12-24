@@ -44,3 +44,8 @@ enum PaymentStatus {
   REFUND_PENDING
   REFUNDED
 }
+
+enum AuthProvider {
+  EMAIL
+  GOOGLE
+}

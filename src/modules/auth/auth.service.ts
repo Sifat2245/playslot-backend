@@ -11,6 +11,7 @@ const profile = {
   id: true,
   name: true,
   email: true,
+  provider: true,
   phone: true,
   address: true,
   sports: true,
@@ -27,6 +28,10 @@ export async function register(input: unknown) {
   const { password, ...user } = registration(input);
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
 
+  return createAccount({ ...user, passwordHash });
+}
+
+export async function createAccount(user: Prisma.UserCreateInput) {
   const userId = randomUUID();
   const id = randomUUID();
   const { token, maxAge, expiresAt } = issueSession(userId, id);
@@ -36,7 +41,6 @@ export async function register(input: unknown) {
       data: {
         ...user,
         id: userId,
-        passwordHash,
         sessions: { create: { id, expiresAt } },
       },
       select: profile,
@@ -47,7 +51,10 @@ export async function register(input: unknown) {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      throw new HttpError(409, "Email already registered.");
+      throw new HttpError(
+        409,
+        "Email already registered. Use your original sign-in method.",
+      );
     }
 
     throw error;
@@ -62,10 +69,20 @@ export async function login(input: unknown) {
     select: { id: true, status: true, passwordHash: true },
   });
 
-  if (!account || !(await argon2.verify(account.passwordHash, password))) {
+  if (
+    !account?.passwordHash ||
+    !(await argon2.verify(account.passwordHash, password))
+  ) {
     throw new HttpError(401, "Incorrect email or password.");
   }
 
+  return startSession(account, { passwordHash: account.passwordHash });
+}
+
+export async function startSession(
+  account: { id: string; status: string },
+  identity: { passwordHash: string } | { googleId: string },
+) {
   if (account.status === "BLOCKED")
     throw new HttpError(403, "Your account is blocked.");
 
@@ -77,9 +94,13 @@ export async function login(input: unknown) {
 
   const user = await getPrisma().$transaction(async (tx) => {
     // Serialize session creation with password changes and account deletion.
+    const credential =
+      "passwordHash" in identity
+        ? Prisma.sql`"passwordHash" = ${identity.passwordHash}`
+        : Prisma.sql`"googleId" = ${identity.googleId}`;
     const [current] = await tx.$queryRaw<{ id: string }[]>`
       SELECT id FROM "User"
-      WHERE id = ${account.id}::uuid AND "passwordHash" = ${account.passwordHash}
+      WHERE id = ${account.id}::uuid AND ${credential}
         AND status = 'ACTIVE'
       FOR UPDATE
     `;

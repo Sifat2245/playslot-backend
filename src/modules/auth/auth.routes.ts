@@ -17,6 +17,7 @@ const limit = rateLimit({
 });
 
 authRoutes.post("/register", limit, json(), controller.register);
+authRoutes.post("/google", limit, json({ limit: "12kb" }), controller.google);
 authRoutes.post("/login", limit, json(), controller.login);
 authRoutes.get("/me", requireAuth(), controller.me);
 authRoutes.patch(

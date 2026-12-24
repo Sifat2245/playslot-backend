@@ -114,27 +114,6 @@ export async function updateBooking(
       where.status = "APPROVED";
       data = { status: "COMPLETED" };
       break;
-    case "approve":
-      where.status = "PENDING";
-      where.payment = "PAID";
-      data = { status: "APPROVED" };
-      break;
-    case "reject":
-      if (
-        typeof body.reason !== "string" ||
-        !body.reason.trim() ||
-        body.reason.length > 150
-      )
-        throw new HttpError(400, "Enter a rejection reason.");
-      where.status = "PENDING";
-      where.payment = "PAID";
-      data = {
-        status: "REJECTED",
-        reason: body.reason.trim(),
-        payment: "REFUND_PENDING",
-        slotKey: null,
-      };
-      break;
     default:
       throw new HttpError(400, "Invalid booking action.");
   }

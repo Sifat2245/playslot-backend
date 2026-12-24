@@ -1,3 +1,4 @@
+import { overview } from "../modules/player/overview/overview.controller.js";
 import { raw } from "express";
 import { playerPayments } from "../modules/player/payments/payments.routes.js";
 import { webhook } from "../modules/player/payments/payments.controller.js";
@@ -34,6 +35,12 @@ apiRouter.use((req, res, next) => {
 });
 
 apiRouter.post("/payments/webhook", raw({ type: "application/json" }), webhook);
+apiRouter.get(
+  "/player/overview",
+  requireAuth(Role.PLAYER),
+  expireHolds,
+  overview,
+);
 apiRouter.use("/player/payments", requireAuth(Role.PLAYER), playerPayments);
 apiRouter.use("/auth", authRoutes);
 apiRouter.use("/turfs", publicTurfs);

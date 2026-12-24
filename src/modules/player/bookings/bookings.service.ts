@@ -83,7 +83,7 @@ export async function createBooking(
 
     const reservation = await reserveSlot(tx, turf, now, key, body);
     const start = Date.parse(key + ":00+06:00");
-    const expiresAt = new Date(Math.min(start, Date.now() + 15 * 60 * 1000));
+    const expiresAt = new Date(Math.min(start, Date.now() + 5 * 60 * 1000));
 
     return tx.booking.create({
       data: {
@@ -116,6 +116,13 @@ export async function releaseHold(playerId: string, id: string) {
   });
   if (booking?.checkoutId) {
     await reconcile(booking.checkoutId, true);
+
+    const current = await db.booking.findUnique({
+      where: { id, playerId },
+      select: { status: true },
+    });
+    if (current?.status !== "CANCELLED")
+      throw new HttpError(409, "Payment changed. Refresh your bookings.");
     return;
   }
   const result = await db.booking.updateMany({

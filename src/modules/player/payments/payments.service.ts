@@ -8,6 +8,8 @@ const summary = {
   venue: true,
   key: true,
   amount: true,
+  duration: true,
+  paymentIntentId: true,
   payment: true,
   status: true,
   turf: { select: { slug: true } },
@@ -161,7 +163,7 @@ export async function reconcile(checkoutId: string, release = false) {
             reason: "Payment after hold expired",
             slotKey: null,
           }
-        : {}),
+        : { status: "APPROVED" }),
     },
   });
 }

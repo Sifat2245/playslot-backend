@@ -69,7 +69,7 @@ export async function getActivity(ownerId: string) {
     occupancy: day.length
       ? Math.round((day.filter((s) => s.booking).length * 100) / day.length)
       : 0,
-    recent: bookings.filter((b) => b.status === "Pending").slice(0, 5),
+    recent: bookings.slice(0, 5),
     schedule: bookings
       .filter((b) => b.date === today)
       .sort((a, b) => a.start.localeCompare(b.start)),

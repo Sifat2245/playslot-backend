@@ -27,11 +27,21 @@ export async function register(input: unknown) {
   const { password, ...user } = registration(input);
   const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
 
+  const userId = randomUUID();
+  const id = randomUUID();
+  const { token, maxAge, expiresAt } = issueSession(userId, id);
+
   try {
-    return await getPrisma().user.create({
-      data: { ...user, passwordHash },
+    const account = await getPrisma().user.create({
+      data: {
+        ...user,
+        id: userId,
+        passwordHash,
+        sessions: { create: { id, expiresAt } },
+      },
       select: profile,
     });
+    return { user: account, token, maxAge };
   } catch (error) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&

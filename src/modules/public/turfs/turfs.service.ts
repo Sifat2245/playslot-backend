@@ -11,7 +11,7 @@ const visible = {
 } as const;
 const contact = { owner: { select: { name: true, businessPhone: true } } };
 
-function publicPhoto(path: string) {
+export function publicPhoto(path: string) {
   return path.replace(
     "/backend/api/v1/turf-images/",
     "/backend/api/v1/turfs/images/",
@@ -37,7 +37,7 @@ async function publicTurf(
       price: true,
       duration: true,
       reason: true,
-      booking: { select: { id: true } },
+      booking: { select: { status: true, expiresAt: true } },
     },
     orderBy: { key: "asc" },
   });
@@ -46,6 +46,7 @@ async function publicTurf(
     time: s.key.slice(11),
     price: s.price ?? priceFor(t.price, s.duration),
     duration: s.duration,
+    held: s.booking?.status === "PENDING" && s.booking.expiresAt !== null,
     available: !s.reason && !s.booking,
     blocked: !!s.reason,
   }));

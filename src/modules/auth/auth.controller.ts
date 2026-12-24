@@ -6,7 +6,9 @@ import * as auth from "./auth.service.js";
 import { cookieName, cookieOptions } from "./auth.token.js";
 
 export const register = CatchAsync(async (req, res) => {
-  const user = await auth.register(req.body);
+  const { user, token, maxAge } = await auth.register(req.body);
+
+  res.cookie(cookieName, token, { ...cookieOptions, maxAge });
 
   sendResponse(res, {
     statusCode: 201,

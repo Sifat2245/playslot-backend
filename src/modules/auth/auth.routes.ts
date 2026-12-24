@@ -27,3 +27,18 @@ authRoutes.patch(
 );
 authRoutes.get("/me/images/:id", requireAuth(), controller.profileImage);
 authRoutes.post("/logout", controller.logout);
+
+authRoutes.patch(
+  "/change-password",
+  requireAuth(),
+  limit,
+  json(),
+  controller.changePassword,
+);
+authRoutes.delete(
+  "/me",
+  requireAuth(),
+  limit,
+  json(),
+  controller.deleteAccount,
+);

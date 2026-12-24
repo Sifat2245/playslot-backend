@@ -62,9 +62,23 @@ export async function login(input: unknown) {
   const id = randomUUID();
   const { token, maxAge, expiresAt } = issueSession(account.id, id);
 
-  const { user } = await getPrisma().session.create({
-    data: { id, userId: account.id, expiresAt },
-    select: { user: { select: profile } },
+  const user = await getPrisma().$transaction(async (tx) => {
+    // Serialize session creation with password changes and account deletion.
+    const [current] = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM "User"
+      WHERE id = ${account.id}::uuid AND "passwordHash" = ${account.passwordHash}
+        AND status = 'ACTIVE'
+      FOR UPDATE
+    `;
+
+    if (!current) throw new HttpError(401, "Account changed. Sign in again.");
+
+    const session = await tx.session.create({
+      data: { id, userId: account.id, expiresAt },
+      select: { user: { select: profile } },
+    });
+
+    return session.user;
   });
 
   return { user, token, maxAge };

@@ -1,6 +1,7 @@
 import type { RequestHandler } from "express";
 import { CatchAsync } from "../../shared/catchAsync.js";
 import { sendResponse } from "../../shared/sendResponse.js";
+import * as account from "./account.service.js";
 import * as auth from "./auth.service.js";
 import { cookieName, cookieOptions } from "./auth.token.js";
 
@@ -60,4 +61,28 @@ export const profileImage = CatchAsync(async (req, res) => {
   const image = await auth.getImage(req.user!.id, String(req.params.id));
 
   res.type("image/webp").send(image);
+});
+
+export const changePassword = CatchAsync(async (req, res) => {
+  await account.changePassword(req.user!.id, req.body);
+
+  res.clearCookie(cookieName, cookieOptions);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Password changed. Sign in again.",
+  });
+});
+
+export const deleteAccount = CatchAsync(async (req, res) => {
+  await account.deleteAccount(req.user!.id, req.body);
+
+  res.clearCookie(cookieName, cookieOptions);
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Account deleted.",
+  });
 });
